@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Podium Plans &amp; Manuals — 19-Plan GCP Library, AI Technical Authoring &amp; Part 11 Sign-Off | Cadence Clinical</title>
+  <meta name="description" content="Author, customize from Podium Source & Podium Compliance, adjudicate comments, QC with Claude Opus 5.5 PhD GCP Advisor, and execute 21 CFR Part 11-ready approvals across 19+ clinical study plans and manuals." />
+  <link rel="icon" type="image/svg+xml" href="icons/cadence-mark.svg" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Auth / SSO / Initial Admin Gate -->
+  <div id="authGate" class="auth-gate hidden">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <img src="icons/cadence-horizontal-light.svg" alt="Cadence Clinical" class="auth-logo" />
+        <span class="module-pill">📘 Podium Plans &amp; Manuals</span>
+      </div>
+      <h1 id="authTitle">Sign in to Podium Plans &amp; Manuals</h1>
+      <p class="auth-sub">19-Plan GCP Library, Source + Compliance Customization, Comment Adjudication, PhD GCP Advisor &amp; Part 11-Ready Sign-Off.</p>
+      <div id="authError" class="auth-error hidden"></div>
+      <form id="authForm">
+        <div id="setupFields" class="hidden">
+          <div class="grid-2">
+            <label class="field"><span>First Name</span><input type="text" id="authFirstName" placeholder="David" /></label>
+            <label class="field"><span>Last Name</span><input type="text" id="authLastName" placeholder="Nader" /></label>
+          </div>
+          <label class="field"><span>Functional Title (Displayed on Signatures)</span><input type="text" id="authTitleInput" value="VP Clinical Operations & Quality" /></label>
+          <label class="field"><span>Organization</span><input type="text" id="authOrg" value="Cadence Clinical" /></label>
+        </div>
+        <label class="field"><span>Work Email</span><input type="email" id="authEmail" required placeholder="you@company.com" autocomplete="username" /></label>
+        <label class="field"><span>Password</span><input type="password" id="authPassword" required placeholder="••••••••" autocomplete="current-password" /></label>
+        <button type="submit" id="authSubmitBtn" class="btn btn-primary btn-block">Sign In</button>
+      </form>
+      <div class="auth-footer">
+        <span>Cadence Clinical Suite SSO · </span>
+        <a href="https://cadenceclinical.com" target="_blank" rel="noopener">CadenceClinical.com ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Application Shell -->
+  <div id="appShell" class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <img src="icons/cadence-horizontal-dark.svg" alt="Cadence Clinical" class="brand-logo" />
+        <div class="brand-module-row">
+          <span class="module-badge">📘 PLANS &amp; MANUALS</span>
+          <span id="modeBadge" class="env-pill">Preview</span>
+        </div>
+      </div>
+
+      <div class="study-switcher-box">
+        <div class="switcher-header">
+          <span>ACTIVE STUDY PORTFOLIO</span>
+          <button type="button" id="btnNewStudy" class="mini-link-btn">+ New Study</button>
+        </div>
+        <select id="studySelect" class="study-select"></select>
+        <div id="upstreamSyncBadges" class="upstream-badges"></div>
+      </div>
+
+      <div class="active-plan-box" id="activePlanSidebarBox">
+        <div class="switcher-header">
+          <span>FOCUSED PLAN / MANUAL</span>
+        </div>
+        <select id="planSelect" class="study-select"></select>
+      </div>
+
+      <nav class="nav-list" aria-label="Plans & Manuals Workflow">
+        <div class="nav-section-label">PLANS &amp; MANUALS STUDIO</div>
+        <button type="button" class="nav-item active" data-view="portfolio">
+          <span class="nav-step">📚</span>
+          <span class="nav-copy">
+            <strong>19-Plan Portfolio &amp; Library</strong>
+            <small>Templates, Custom Plans &amp; Status</small>
+          </span>
+          <span id="badgePortfolio" class="nav-count">19</span>
+        </button>
+        <button type="button" class="nav-item" data-view="editor">
+          <span class="nav-step">✍️</span>
+          <span class="nav-copy">
+            <strong>Plan Authoring Studio</strong>
+            <small>Source + Compliance Tailoring</small>
+          </span>
+        </button>
+        <button type="button" class="nav-item" data-view="adjudicate">
+          <span class="nav-step">⚖️</span>
+          <span class="nav-copy">
+            <strong>Adjudicate Comments</strong>
+            <small>Decisions &amp; .docx Margin Review</small>
+          </span>
+          <span id="badgeOpenItems" class="nav-count">0</span>
+        </button>
+        <button type="button" class="nav-item" data-view="advisor_qc">
+          <span class="nav-step">🎓</span>
+          <span class="nav-copy">
+            <strong>PhD GCP Advisor &amp; QC</strong>
+            <small>ICH E6(R3) &amp; 21 CFR Audit</small>
+          </span>
+        </button>
+        <button type="button" class="nav-item" data-view="approval">
+          <span class="nav-step">🔏</span>
+          <span class="nav-copy">
+            <strong>Approvers &amp; Part 11 Sign</strong>
+            <small>SHA-256 Sign-Off &amp; Final .doc</small>
+          </span>
+          <span id="badgeSignStatus" class="nav-count">0/0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-suite-links">
+        <div class="nav-section-label">CONNECTED UPSTREAM &amp; SSU</div>
+        <a href="https://podium-source.netlify.app" target="_blank" rel="noopener" class="suite-link">🗄️ Podium Source (USDM + IB) ↗</a>
+        <a href="https://podium-compliance.netlify.app" target="_blank" rel="noopener" class="suite-link">⚖️ Podium Compliance (RACT) ↗</a>
+        <a href="https://sitepulse-ssu.netlify.app" target="_blank" rel="noopener" class="suite-link">🚀 Podium Activate (SSU) ↗</a>
+        <button type="button" id="btnAskSupport" class="suite-link support-btn">💬 Ask Cadence Support</button>
+      </div>
+
+      <div class="sidebar-user">
+        <div class="user-meta">
+          <strong id="userNameDisplay">David Nader</strong>
+          <small id="userOrgDisplay">Cadence Clinical</small>
+        </div>
+        <button type="button" id="btnLogout" class="btn-ghost-xs">Sign out</button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-study-info">
+          <div class="study-title-row">
+            <span id="hdrPhase" class="phase-chip">Phase III</span>
+            <h1 id="hdrTitle">ONC-301 · AURORA-3</h1>
+            <span id="hdrSponsor" class="sponsor-chip">Apex BioTherapeutics</span>
+          </div>
+          <p id="hdrSubtitle" class="study-subtitle"></p>
+        </div>
+        <div class="topbar-actions">
+          <label class="btn btn-outline btn-sm file-btn" title="Import .compliance.json from Podium Compliance or .usdm.json from Podium Source">
+            📥 Sync Source / Compliance JSON
+            <input type="file" id="upstreamJsonInput" accept=".json,application/json" hidden />
+          </label>
+          <button type="button" id="btnAddCustomPlanTop" class="btn btn-outline btn-sm">+ Add Plan / Upload .docx</button>
+          <button type="button" id="btnExportActiveWord" class="btn btn-primary btn-sm">⬇ Export Final Plan (.doc)</button>
+        </div>
+      </header>
+
+      <section class="kpi-strip" id="kpiStrip"></section>
+
+      <div id="aiStatusBanner" class="ai-status-banner hidden">
+        <span class="spinner"></span>
+        <span id="aiStatusText">Claude Opus 5.5 PhD GCP Advisor is auditing plan...</span>
+      </div>
+
+      <div id="viewContainer" class="view-container"></div>
+    </main>
+  </div>
+
+  <!-- Reusable Modal -->
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modalTitle">Modal Title</h3>
+        <button type="button" id="modalCloseBtn" class="modal-close">&times;</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toastHost" class="toast-host"></div>
+
+  <script src="js/planLibrary.js"></script>
+  <script src="js/docxTemplateParser.js"></script>
+  <script src="js/sampleStudies.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

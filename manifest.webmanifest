@@ -1,0 +1,15 @@
+{
+  "name": "Podium Plans & Manuals — Cadence Clinical",
+  "short_name": "Podium Plans",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0B1528",
+  "theme_color": "#0B1528",
+  "icons": [
+    {
+      "src": "icons/cadence-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
