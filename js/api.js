@@ -367,6 +367,7 @@
 
   window.PPM_API = {
     state,
+    getPeerSsoToken: () => state.peerSsoToken,
     decorateSuiteUrl,
     CADENCE_ADMIN_URL,
     sha256Hex,
