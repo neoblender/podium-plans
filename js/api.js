@@ -43,7 +43,13 @@
       const raw = localStorage.getItem(LS_STUDIES);
       if (raw) {
         const p = JSON.parse(raw);
-        if (Array.isArray(p) && p.length > 0) return p;
+        if (Array.isArray(p) && p.length > 0) {
+          if (!p.some((s) => s.code === "CRD-405") && Array.isArray(window.PPM_SAMPLES)) {
+            const crd = window.PPM_SAMPLES.find((s) => s.code === "CRD-405");
+            if (crd) { p.push(clone(crd)); saveLocalStudies(p); }
+          }
+          return p;
+        }
       }
     } catch (_e) { /* ignore */ }
     const seed = clone(window.PPM_SAMPLES || []);
@@ -153,15 +159,28 @@
     if (!res.ok) throw new Error("Failed to load study plans.");
     const data = await res.json();
     const list = Array.isArray(data.studies) ? data.studies : [];
-    if (list.length === 0 && state.user && state.user.role === "admin") {
-      const seed = clone(window.PPM_SAMPLES || []);
-      await fetch("/api/studies", {
+    const samples = clone(window.PPM_SAMPLES || []);
+    if (list.length === 0 && samples.length > 0) {
+      await fetch("/api/studies?insertOnly=1", {
         method: "POST",
         credentials: "include",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ studies: seed }),
+        body: JSON.stringify({ studies: samples }),
       }).catch(() => {});
-      return seed;
+      const after = await fetch("/api/studies", { credentials: "include" }).then((r) => r.ok ? r.json() : null).catch(() => null);
+      if (after && Array.isArray(after.studies) && after.studies.length > 0) return after.studies;
+    } else {
+      const crdSample = samples.find((s) => s.code === "CRD-405");
+      if (crdSample && !list.some((s) => String(s.code || "").toUpperCase() === "CRD-405")) {
+        await fetch("/api/studies?insertOnly=1", {
+          method: "POST",
+          credentials: "include",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ studies: [crdSample] }),
+        }).catch(() => {});
+        const refreshed = await fetch("/api/studies", { credentials: "include" }).then((r) => r.ok ? r.json() : null).catch(() => null);
+        if (refreshed && Array.isArray(refreshed.studies)) return refreshed.studies;
+      }
     }
     return list;
   }

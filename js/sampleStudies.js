@@ -367,7 +367,91 @@
     };
   }
 
+  function buildCrd405(lib) {
+    const ctx = {
+      code: "CRD-405",
+      acronym: "VALOR-HF",
+      officialTitle: "VALOR-HF: Phase III Randomized, Double-Blind, Placebo-Controlled Outcomes Study of Selective Cardiac Myosin Modulator VGC-405 in Chronic Heart Failure (HFrEF)",
+      sponsor: "Vanguard Cardiometabolics, Inc.",
+      phase: "Phase III",
+      protocolVersion: "Protocol v2.0 Final",
+      protocolDate: "2026-10-25",
+      ibVersion: "IB Edition 3.0",
+      ibHeadline: "RSI Section 7.2: Blinded Week 2/Week 6 trough PK (<750 ng/mL) + Echo Core Lab LVEF gate before 50 mg BID titration; 3.2% transient hs-Troponin T reflex rule",
+      randomizationRatio: "1:1 Stratified (LVEF <=30% vs >30-40%, SGLT2i/ARNI GDMT, Region)",
+      imagingSchedule: "Screening, Week 2, Week 6 & Week 24 Central Echo Core Lab 2D/3D TTE",
+      plannedCountries: 4,
+      plannedSites: 42,
+      plannedEnrollment: 680,
+      ctqSummary: "10-Day CEC CV Death/HFH Dossier SLA, Blinded PK/Echo IRT Titration Gate, Rhythm-Stratified NT-proBNP, Zero Vital-Status Loss",
+      defaultLeadName: "Maya Lin",
+      defaultLeadEmail: "m.lin@vanguardcardio.com",
+      defaultMedName: "Dr. Marcus Vance",
+      defaultMedEmail: "m.vance@vanguardcardio.com",
+    };
+
+    const plans = lib.map((tpl) =>
+      hydratePlanFromTemplate(tpl, ctx, tpl.code === "CMP" ? {
+        status: "In Adjudication",
+        customizedFromCompliance: true,
+        complianceInjectedRule:
+          "100% SDV/SDR on ICF, Core Lab LVEF <=40% & Rhythm-Adjusted NT-proBNP Eligibility, CEC Endpoint Dossiers (<=10-business-day upload SLA), SAEs/hs-Troponin T Alerts, and Vital-Status Retention; 15% routine sampling.",
+        decisionsAndComments: [
+          {
+            id: "dec_crd_cmp_1",
+            type: "decision",
+            section: "2. Source Data Verification (SDV) vs. Source Data Review (SDR) Scope",
+            author: "Maya Lin",
+            role: "Global Clinical Operations Lead",
+            date: "2026-11-20",
+            topic: "CEC Hospitalization Dossier Redaction & Upload Ownership",
+            comment: "Should site coordinators upload redacted HF hospitalization discharge packets directly to the CEC portal within 10 business days, or wait for CRA on-site verification first?",
+            regulatoryCitation: "ICH E6(R3) §3.10 & FDA CV Outcomes Trial CEC Guidance",
+            optionA: "Direct site upload within 10 business days + remote CRA QC within 48h (prevents pre-DMC adjudication lag)",
+            optionB: "Require on-site CRA SDV prior to CEC portal upload",
+            recommendation: "Adopt Option A — continuous CEC flow is critical for event-driven DMC interim cutoffs.",
+            status: "open",
+            resolution: "",
+          },
+        ],
+      } : tpl.code === "SMP" ? {
+        status: "QC Passed",
+        customizedFromCompliance: true,
+        complianceInjectedRule:
+          "Blinded IRT titration hard-locked to Week 2 trough PK <750 ng/mL + Core Lab LVEF stability; automated 48h repeat ECG + hs-Troponin T reflex alert for hs-cTnT >2x baseline.",
+      } : {})
+    );
+
+    return {
+      id: "ppm_crd_405",
+      code: "CRD-405",
+      acronym: "VALOR-HF",
+      sponsor: "Vanguard Cardiometabolics, Inc.",
+      phase: "Phase III",
+      indication: ctx.officialTitle,
+      sourceConnection: {
+        protocolVersion: ctx.protocolVersion,
+        ibVersion: ctx.ibVersion,
+        usdmSynced: true,
+      },
+      complianceConnection: {
+        complianceSynced: true,
+        ctqCount: 3,
+        highRactCount: 2,
+        qtlCount: 2,
+        kriCount: 2,
+        directivesSummary: "CEC CV Outcomes Dossier RBQM + Blinded Week 2/6 Trough PK & Echo Core Lab IRT Safety Gating.",
+        ctqFactors: [
+          "Complete & Timely CEC CV Death / Worsening HF Adjudication Dossiers + Zero Vital-Status Loss",
+          "Blinded Week 2 / Week 6 Trough PK + Core Lab Echo Titration Safety Gate",
+          "Rhythm-Stratified NT-proBNP & Core Lab LVEF <=40% Pre-Randomization Verification",
+        ],
+      },
+      plans,
+    };
+  }
+
   const lib = window.PPM_LIBRARY || [];
-  window.PPM_SAMPLES = [buildOnc301(lib), buildImm204(lib)];
+  window.PPM_SAMPLES = [buildOnc301(lib), buildImm204(lib), buildCrd405(lib)];
   window.PPM_HYDRATE_HELPER = { hydratePlanFromTemplate, replaceStudyTokens };
 })();
